@@ -23,15 +23,15 @@ kotlin {
     }
     
     jvm()
-    
-    js {
-        browser()
-    }
-    
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
+
+    // Web off (B5): cupertino 0.1.0-alpha04 + CMP 1.12 → IrLinkageError on JS/Wasm.
+    // js {
+    //     browser()
+    // }
+    // @OptIn(ExperimentalWasmDsl::class)
+    // wasmJs {
+    //     browser()
+    // }
     
     android {
        namespace = "online.lds.nos.shared"
@@ -73,9 +73,9 @@ kotlin {
             api(project(":kmp:db"))
             implementation(libs.cmptoast)
         }
-        wasmJsMain.dependencies {
-            implementation(libs.cmptoast)
-        }
+        // wasmJsMain.dependencies {
+        //     implementation(libs.cmptoast)
+        // }
         commonMain.dependencies {
             api(project(":core"))
             api(project(":kmp:udf"))
@@ -102,9 +102,9 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        jsMain.dependencies {
-            implementation(libs.wrappers.browser)
-        }
+        // jsMain.dependencies {
+        //     implementation(libs.wrappers.browser)
+        // }
     }
 }
 

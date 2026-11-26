@@ -11,15 +11,14 @@ kotlin {
     iosSimulatorArm64()
     
     jvm()
-    
-    js {
-        browser()
-    }
-    
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
+
+    // js {
+    //     browser()
+    // } // web off B5
+    // @OptIn(ExperimentalWasmDsl::class)
+    // wasmJs {
+    //     browser()
+    // }
     
     android {
        namespace = "dev.walhalla.lazagne.core"

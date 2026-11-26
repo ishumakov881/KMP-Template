@@ -11,9 +11,9 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
     jvm()
-    js { browser() }
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs { browser() }
+    // js { browser() } // web off B5
+    // @OptIn(ExperimentalWasmDsl::class)
+    // wasmJs { browser() }
 
     android {
         namespace = "net.lds.online.network"
@@ -39,12 +39,12 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
-        jsMain.dependencies {
-            implementation(libs.ktor.client.js)
-        }
-        wasmJsMain.dependencies {
-            implementation(libs.ktor.client.js)
-        }
+        // jsMain.dependencies {
+        //     implementation(libs.ktor.client.js)
+        // }
+        // wasmJsMain.dependencies {
+        //     implementation(libs.ktor.client.js)
+        // }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

@@ -198,6 +198,8 @@
   Изм. 2026-11-13: ScaffoldDefaults + отказ от BottomSheetScaffold на Desktop/везде.
 - [x] B4 — Имя выходного APK как в ldsonline (`archivesBaseName = applicationId-versionName`). На AGP 9: `android.base.archivesName.set("$applicationId-$versionName")` → `online.lds.nos-1.0-release.apk` (AGP добавляет `-<buildType>`).
   Verify: `app/androidApp/build.gradle.kts` → `base { archivesName.set(...) }`; `assembleRelease` → `outputs/apk/release/online.lds.nos-1.0-release.apk`, не `androidApp-release.apk`.
+- [x] B5 — Сборку **веба** не вести: `include(":app:webApp")` в `settings.gradle.kts` закомментирован; js/wasmJs в `:app:shared` / `:app:webApp` / `:kmp:*` / `:core` `build.gradle.kts` закомментированы. Причина: `IrLinkageError` cupertino `0.1.0-alpha04` (Kotlin 1.9.23) vs CMP `1.12` на `CupertinoTopAppBar` / `ProvidedValue$stable`. Чинить = обновлять fork cupertino под CMP или даунгрейд Compose — не сейчас. Продукт: Android / Desktop / iOS.
+  Verify: `settings.gradle.kts` без активного `webApp`; js/wasmJs закомментированы с пометкой B5; `jsBrowserDevelopmentRun` / `wasmJsBrowserDevelopmentRun` не используются.
 
 ## X. Процесс
 
