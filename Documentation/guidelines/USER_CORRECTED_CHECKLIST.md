@@ -61,11 +61,12 @@
 - [x] U3 — Веб-«Профиль» NOS (= тема) не дублировать отдельным bottom-tab: настройки уже в тулбаре. В `SettingsScreen` активны блоки «Оформление» и «О приложении»; демо-«Уведомления» закомментированы (не удалены). Выход — см. U19.
   Verify: открыть шестерёнку в тулбаре — видны Оформление + О приложении, секции уведомлений нет; закомментированный блок «Уведомления» остаётся в `SettingsScreen.kt`.
   Изм. 2026-11-11: logout вынесен в Settings (U19), не отдельный tab Профиль.
-- [x] U4 — Bottom nav: tabs **Карта** (`MainTab.Map`, дефолт), **Свичи** (`MainTab.Switches`, markgen), **Узлы** (`MainTab.Sites`, веб `/sw` left menu). «Профиль» / демо Desktop/Requests убраны из bar (файлы экранов не удалять, entries закомментированы). Тема — Settings overlay.
-  Verify: bottom bar показывает «Карта», «Свичи», «Узлы»; нет «Профиль»/«Рабочий стол»/«Заявки»; `ProfileScreen.kt` / `DesktopScreen.kt` / `RequestsScreen.kt` на месте; `MainTab` entries в `CorporateShell.kt`.
+- [x] U4 — Bottom nav: tabs **Карта** (`MainTab.Map`, дефолт), **Поиск** (`MainTab.Search`, U35), **Свичи** (`MainTab.Switches`, markgen `sw`), **Узлы** (`MainTab.Sites`, веб `/sw` left menu). «Профиль» / демо Desktop/Requests убраны из bar (файлы экранов не удалять, entries закомментированы). Тема — Settings overlay.
+  Verify: bottom bar показывает «Карта», «Поиск», «Свичи», «Узлы»; нет «Профиль»/«Рабочий стол»/«Заявки»; `ProfileScreen.kt` / `DesktopScreen.kt` / `RequestsScreen.kt` на месте; `MainTab` entries в `CorporateShell.kt`.
   Изм. 2026-11-10: добавлен tab Карта; демо Desktop/Requests тоже закомментированы в nav.
   Изм. 2026-11-10: добавлен tab «Свичи» (markgen).
   Изм. 2026-11-10: добавлен tab «Узлы» (веб `#s_sw`); markgen-tab **Свичи** не удалять.
+  Изм. 2026-11-26: добавлен tab **Поиск** (каталог point-типов, U35); **Свичи** и **Узлы** без изменений по смыслу.
 - [x] U9 — Экран **Свичи** (оставить): список lean markgen `type=sw` (`NosMapRepository.markgen(TYPE_SW)`); фильтр сегментами Все/OK/DN/LD/NV по `layer_*`; поиск по имени/статусу; иконки как на карте (`resolvedIconUrl`); refresh в тулбаре (ArrowClockwise). Тап по строке → тот же `MapMarkerPopup`, что у маркера на карте (Ping/Графики/Узел/SNMP/техработы/share). Не заменяет веб-меню `/sw`.
   Verify: tab «Свичи» → список; тап строку → попап как на Карте; Графики/Узел/SNMP открывают те же overlay; сегмент DN / поиск / иконки / refresh в top bar; файлы `ui/switches/*` на месте.
   Изм. 2026-11-11: клик айтема → `MapMarkerPopup` (паритет карте).
@@ -110,8 +111,10 @@
   Verify: тап маркер → «Копировать»/«Поделиться»; в тексте есть IP/узел если они на маркере; пустых выдуманных полей нет; Android share sheet открывается.
   Изм. 2026-11-26: плюс поштучное копирование полей — см. U34.
 - [x] U34 — Попап маркера (`MapMarkerPopup`): у каждого показанного айтема (имя в заголовке, тип, слой, IP, узел, место, модель, серийник, MAC, техработы) иконка **DocOnDoc** копирует **только значение** этого поля в буфер (`TextShare.copy`); иконка **рядом с текстом** (`weight(1f, fill=false)`). Фидбек — **cmptoast** через `showCopiedToast` (`network.chaintech:cmptoast:1.0.8`, expect/actual — **нет JS**); Android `CMPToastApp` в манифесте; Desktop/Wasm — `CmpToastHost()`/`ToastHost`. Кнопки «Копировать»/«Поделиться» карточки (U16) остаются.
-  Verify: тап иконки у IP → буфер + тост «Скопировано: {ip}»; полное «Копировать» → «Скопировано».
+  Verify: тап DocOnDoc у поля → toast «Скопировано: …»; значение в буфере; на tablet иконка у текста, не у правого края; полное «Копировать» → «Скопировано».
   Изм. 2026-11-26: фидбек через cmptoast вместо «· скопировано» в label.
+- [x] U35 — Вкладка **Поиск** (`MainTab.Search`): каталог markgen **точечных** типов `NosMapRepository.SEARCHABLE_POINT_TYPES` (`sw`, `uzel`, `pon_new`, `wifi`, `usil`, `ktv_amp`) — **без** `mft` и линий. Фильтр сегментами Все/Свичи/PON/Узлы/Wi‑Fi/КТВ; поиск по имени/IP/месту/модели/узлу/типу. При «Все» без запроса — stub «Введите…», не полный дамп. Тап → тот же `MapMarkerPopup`. Tab **Свичи** (U9) и **Узлы** `/sw` (U10) **не** заменяются. Refresh в тулбаре. `DeviceSearchViewModel` в shell `remember` (U13).
+  Verify: bottom «Поиск» → `gpon-ant05` / `10.0.95.54` находит PON; сегмент PON без запроса показывает список; «Свичи» tab по-прежнему только `type=sw`; файлы `ui/search/*`.
 - [x] U8 — Блок **Обновление** как веб `#intval` / `#more_intval`: интервалы 10 секунд / 1 минута / 5 минут (default 5 мин = 300000); `setInterval` → `loadData(isRefreshing)`; UI `MapRefreshPanel` **над** легендой, старт свёрнут.
   Verify: на Карте «Обновление» выше «Легенда», оба свёрнуты при старте; развернуть → выбрать «10 секунд» — markgen ~каждые 10с; дефолт 5 минут.
   Изм. 2026-11-11: позиция выше легенды; старт свёрнут.
@@ -123,11 +126,11 @@
 - [ ] U12.2 — Android Autofill работает только когда на устройстве выбрана служба автозаполнения (`settings get secure autofill_service` ≠ null). Если None — не предлагает ни в NOS, ни в примере ldsonline (это настройка устройства, не код). Включение: Настройки → Пароли и автозаполнение → Google/Samsung Pass, либо `adb shell settings put secure autofill_service "com.google.android.gms/.autofill.service.AutofillService"`.
   Verify: фокус логина/пароля → предложение из Password Manager; после успешного «Вход» — диалог сохранить пароль; `LoginScreen` без ScreenList для полей.
   Изм. 2026-11-12: BTF-поля; убрать lazy section; commit после успеха.
-- [x] U13 — Смена bottom-tab не перезагружает markgen/списки: `MapViewModel` / `SwitchesViewModel` / `SitesViewModel` живут в `CorporateShell` (`remember`), не внутри `AnimatedContent` tab content.
-  Verify: Карта → Узлы → Карта без повторного полного markgen; список маркеров/легенда на месте; то же для Свичи/Узлы.
+- [x] U13 — Смена bottom-tab не перезагружает markgen/списки: `MapViewModel` / `DeviceSearchViewModel` / `SwitchesViewModel` / `SitesViewModel` живут в `CorporateShell` (`remember`), не внутри `AnimatedContent` tab content.
+  Verify: Карта → Узлы → Карта без повторного полного markgen; список маркеров/легенда на месте; то же для Поиск/Свичи/Узлы.
 - [x] U14 — Системный Back как ldsonline: **один** `NavigationBackHandler` — sheet → overlay pop → tab≠Карта→Карта; на Карте без overlay — double-back (<2с) выход (`MainActivity` + toast `press_again_to_exit`). Не три отдельных handler’а.
   Verify: Узлы → Back → Карта (иконка Карта сразу selected); Карта → Back → toast; второй Back <2с → `finish()`; из детали узла Back сначала pop overlay.
-- [x] U15 — Main tabs keep-alive: Карта/Свичи/Узлы остаются в composition (`TabKeepAlive` alpha/zIndex), не через `AnimatedContent` на tab. Смена tab/Back не пересобирает osmdroid-маркеры и не тормозит подсветку bottom-nav.
+- [x] U15 — Main tabs keep-alive: Карта/Поиск/Свичи/Узлы остаются в composition (`TabKeepAlive` alpha/zIndex), не через `AnimatedContent` на tab. Смена tab/Back не пересобирает osmdroid-маркеры и не тормозит подсветку bottom-nav.
   Verify: Узлы → Back → иконка «Карта» активна сразу, без ожидания «прогрузки» карты; уход/возврат на Карту без полной пересборки overlays.
 - [x] U18 — Экран **Карта** не ждёт полный markgen за `BaseScreenLayout`/shimmer: сразу shell (тайлы osmdroid + заглушка легенды из каталога, чекбоксы неактивны пока нет маркеров) и стриминг типов markgen по мере ответа; индикатор у панелей пока `markersLoading`. Остальные экраны по-прежнему на `BaseScreenLayout`.
   Verify: холодный вход на Карту — карта/легенда видны до конца всех 9 запросов; маркеры появляются пачками; нет полноэкранного спиннера ~3с; `MapScreen` без `BaseScreenLayout`; `MapViewModel.loadMarkersProgressive`.
@@ -165,7 +168,7 @@
   Изм. 2026-11-26: вертикаль — см. U32 (не top-stick).
 - [x] U32 — Login: **оптический центр** по вертикали на всех макетах (phone/tablet × portrait/landscape), не «прибито к верху». `BoxWithConstraints` + `heightIn(min=maxHeight)` + `Arrangement.Center` + `verticalScroll` + `imePadding`. Токены в `rememberAuthFormLayoutMetrics`: `innerWidth` / `titleSp` / `contentGap` / paddings по ширине и короткой высоте (&lt;560dp). Debug-строка «Широкий layout…» убрана.
   Verify: `LoginScreen.kt` + `WindowLayout.kt` AuthFormLayoutMetrics; 25099RP13G port — блок формы ~41–60%H; land — ~36–66%H; phone — колонка full width, тоже по центру.
-- [x] U33 — Заглушки пустого списка в `ScreenList`/`LazyColumn`: общий `CupertinoEmptyListStub` (`LazyItemScope` + `fillParentMaxSize` + `Alignment.Center`), иконка+текст по **центру viewport**, не top-padded Column. Экраны: Switches / Sites / SiteDetail / SwPic («Нет графиков») / Snmp / Requests. Заголовок над пустым (pic title) — слот `above` внутри stub. Правило также в `Начальный промпт.md` (блок заглушек).
+- [x] U33 — Заглушки пустого списка в `ScreenList`/`LazyColumn`: общий `CupertinoEmptyListStub` (`LazyItemScope` + `fillParentMaxSize` + `Alignment.Center`), иконка+текст по **центру viewport**, не top-padded Column. Экраны: Switches / DeviceSearch (U35) / Sites / SiteDetail / SwPic («Нет графиков») / Snmp / Requests. Заголовок над пустым (pic title) — слот `above` внутри stub. Правило также в `Начальный промпт.md` (блок заглушек).
   Verify: код `ui/CupertinoEmptyListStub.kt` + call sites; нет локальных `EmptyGraphsState`/`EmptySwitchesState`/`EmptySitesState`/`EmptyDevicesState`/`EmptyState`; пустой pic — «Нет графиков» по центру списка.
 
 

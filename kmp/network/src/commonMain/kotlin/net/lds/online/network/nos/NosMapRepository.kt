@@ -273,5 +273,18 @@ class NosMapRepository(
             TYPE_LINE,
             TYPE_MFT_LINE,
         )
+
+        /**
+         * Point devices for catalog search (U35): no `mft` (~14k) and no line types.
+         * Tab «Узлы» (`/sw`) is a different world — not markgen.
+         */
+        val SEARCHABLE_POINT_TYPES: List<String> = listOf(
+            TYPE_SW,
+            TYPE_UZEL,
+            TYPE_PON,
+            TYPE_WIFI,
+            TYPE_USIL,
+            TYPE_KTV_AMP,
+        )
     }
 }

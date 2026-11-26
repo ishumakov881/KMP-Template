@@ -62,6 +62,7 @@ import io.github.alexzhirkevich.cupertino.icons.outlined.Map
 import io.github.alexzhirkevich.cupertino.icons.outlined.Plus
 import io.github.alexzhirkevich.cupertino.icons.outlined.ServerRack
 import io.github.alexzhirkevich.cupertino.icons.outlined.SquareAndArrowUp
+import io.github.alexzhirkevich.cupertino.icons.outlined.TextMagnifyingglass
 import io.github.alexzhirkevich.cupertino.icons.outlined.Trash
 import io.github.alexzhirkevich.cupertino.section.CupertinoLinkIcon
 import io.github.alexzhirkevich.cupertino.section.link
@@ -80,6 +81,9 @@ import online.lds.nos.data.AppPreferences
 import online.lds.nos.ui.map.MapEvent
 import online.lds.nos.ui.map.MapRoute
 import online.lds.nos.ui.map.MapViewModel
+import online.lds.nos.ui.search.DeviceSearchEvent
+import online.lds.nos.ui.search.DeviceSearchRoute
+import online.lds.nos.ui.search.DeviceSearchViewModel
 import online.lds.nos.ui.sites.SiteDetailRoute
 import online.lds.nos.ui.sites.SitesEvent
 import online.lds.nos.ui.sites.SitesRoute
@@ -94,10 +98,16 @@ const val AppName = "NOS"
 
 enum class MainTab(val title: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     Map("Карта", CupertinoIcons.Default.Map, CupertinoIcons.Filled.Map),
+    /** Catalog search across markgen point types (U35); not `/sw` sites. */
+    Search(
+        "Поиск",
+        CupertinoIcons.Default.TextMagnifyingglass,
+        CupertinoIcons.Default.TextMagnifyingglass,
+    ),
     Switches("Свичи", CupertinoIcons.Default.ServerRack, CupertinoIcons.Filled.ListBulletCircle),
     /** Web `/sw` left menu `#s_sw` (площадки/узлы), не markgen. */
     Sites("Узлы", CupertinoIcons.Default.ListBulletIndent, CupertinoIcons.Filled.ListBulletClipboard),
-    // Демо Desktop/Requests оставляем в файлах, tab убран — целевые: Карта / Свичи / Узлы.
+    // Демо Desktop/Requests оставляем в файлах, tab убран — целевые: Карта / Поиск / Свичи / Узлы.
     // Desktop("Рабочий стол", CupertinoIcons.Default.House, CupertinoIcons.Filled.House),
     // Requests("Заявки", CupertinoIcons.Default.DocText, CupertinoIcons.Filled.DocText),
     // Веб-«Профиль» = тема → Settings в тулбаре. Демо ProfileScreen.kt оставляем, tab убран.
@@ -155,6 +165,7 @@ fun CorporateShell(
     val mapViewModel = remember(mapRepository, appPreferences, markerOfflineStore) {
         MapViewModel(mapRepository, appPreferences, offlineStore = markerOfflineStore)
     }
+    val deviceSearchViewModel = remember(mapRepository) { DeviceSearchViewModel(mapRepository) }
     val switchesViewModel = remember(mapRepository) { SwitchesViewModel(mapRepository) }
     val sitesViewModel = remember(swRepository) { SitesViewModel(swRepository) }
     val scope = rememberCoroutineScope()
@@ -243,6 +254,18 @@ fun CorporateShell(
                         is Overlay.SwSnmpDetail -> Unit
 
                         null -> {
+                            if (tab == MainTab.Search) {
+                                CupertinoIconButton(
+                                    onClick = {
+                                        deviceSearchViewModel.onEvent(DeviceSearchEvent.Refresh)
+                                    },
+                                ) {
+                                    CupertinoIcon(
+                                        CupertinoIcons.Default.ArrowClockwise,
+                                        contentDescription = "Обновить",
+                                    )
+                                }
+                            }
                             if (tab == MainTab.Switches) {
                                 CupertinoIconButton(
                                     onClick = { switchesViewModel.onEvent(SwitchesEvent.Refresh) },
@@ -303,6 +326,22 @@ fun CorporateShell(
                     mapRepository = mapRepository,
                     padding = padding,
                     viewModel = mapViewModel,
+                    onOpenPic = { ip, titleHint ->
+                        push(Overlay.SwPicDetail(path = ip, titleHint = titleHint))
+                    },
+                    onOpenSite = { siteId, siteName ->
+                        push(Overlay.SwSiteDetail(siteId = siteId, siteName = siteName))
+                    },
+                    onOpenSnmp = { ip ->
+                        push(Overlay.SwSnmpDetail(ip = ip))
+                    },
+                )
+            }
+            TabKeepAlive(visible = top == null && tab == MainTab.Search) {
+                DeviceSearchRoute(
+                    mapRepository = mapRepository,
+                    padding = padding,
+                    viewModel = deviceSearchViewModel,
                     onOpenPic = { ip, titleHint ->
                         push(Overlay.SwPicDetail(path = ip, titleHint = titleHint))
                     },
