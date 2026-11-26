@@ -23,6 +23,8 @@ data class LeanMapMarker(
     val deviceModel: String? = null,
     val serial: String? = null,
     val mac: String? = null,
+    /** Web «Нет линков на портах: …» — port names only. */
+    val linkDownPorts: String? = null,
     /** Web `data-nb_id` for maintenance. */
     val maintenanceId: String? = null,
     val maintenanceActive: Boolean = false,
@@ -48,10 +50,11 @@ data class LeanMapMarker(
         line("IP", ip)
         line("Узел", siteLabel)
         siteId?.let { line("ID узла", it.toString()) }
-        line("Место", place)
+        line("Адрес", place)
         line("Модель", deviceModel)
         line("Серийник", serial)
         line("MAC", mac)
+        line("Нет линков на портах", linkDownPorts)
         line("Entity id", entityId)
         if (maintenanceActive) {
             line("Техработы", maintenanceText ?: "активны")

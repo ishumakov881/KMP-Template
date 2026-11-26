@@ -10,7 +10,7 @@ import kotlinx.coroutines.IO
 
 @Database(
     entities = [MarkerEntity::class, SiteEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @ConstructedBy(NosDatabaseConstructor::class)
@@ -28,6 +28,8 @@ expect object NosDatabaseConstructor : RoomDatabaseConstructor<NosDatabase> {
 fun buildNosDatabase(builder: RoomDatabase.Builder<NosDatabase>): NosDatabase =
     builder
         .setDriver(BundledSQLiteDriver())
+        // Offline cache is regenerable from markgen; schema bumps drop local DB.
+        .fallbackToDestructiveMigration(dropAllTables = true)
         // WAL: readers (Flow observeAll) + writers (replaceType) can overlap without SQLITE_BUSY.
         .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
         .setQueryCoroutineContext(Dispatchers.IO)

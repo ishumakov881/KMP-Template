@@ -120,10 +120,13 @@ fun MapMarkerPopup(
             PopupLine("Слой", marker.layer, copiedField, copyField)
             marker.ip?.let { PopupLine("IP", it, copiedField, copyField) }
             marker.siteLabel?.let { PopupLine("Узел", it, copiedField, copyField) }
-            marker.place?.let { PopupLine("Место", it, copiedField, copyField) }
+            marker.place?.let { PopupLine("Адрес", it, copiedField, copyField) }
             marker.deviceModel?.let { PopupLine("Модель", it, copiedField, copyField) }
             marker.serial?.let { PopupLine("Серийник", it, copiedField, copyField) }
             marker.mac?.let { PopupLine("MAC", it, copiedField, copyField) }
+            marker.linkDownPorts?.let {
+                PopupLine("Нет линков на портах", it, copiedField, copyField)
+            }
             if (marker.maintenanceActive) {
                 PopupLine(
                     "Техработы",

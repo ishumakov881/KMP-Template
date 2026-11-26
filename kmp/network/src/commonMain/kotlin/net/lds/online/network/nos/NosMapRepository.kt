@@ -141,6 +141,7 @@ class NosMapRepository(
                 deviceModel = popup.deviceModel,
                 serial = popup.serial,
                 mac = popup.mac,
+                linkDownPorts = popup.linkDownPorts,
                 maintenanceId = popup.maintenanceId,
                 maintenanceActive = popup.maintenanceActive,
                 maintenanceText = popup.maintenanceText,

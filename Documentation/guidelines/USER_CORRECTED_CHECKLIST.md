@@ -36,9 +36,10 @@
 
 ## A. Архитектура
 
-- [x] A1 — Payload маркеров lean: в UI-стейте нет сырого HTML `popupContent`; при parse HTML разбирается в поля `LeanMapMarker` (ip, pingType, siteId, place, model, maintenanceId, …) и отбрасывается.
-  Verify: `parsePopupFields` / `LeanMapMarker.ip` и др.; в `MapUiData.markers` нет строки HTML попапа.
+- [x] A1 — Payload маркеров lean: в UI-стейте нет сырого HTML `popupContent`; при parse HTML разбирается в поля `LeanMapMarker` (ip, pingType, siteId, place/Адрес, model, linkDownPorts, maintenanceId, …) и отбрасывается. Пока сервер шлёт HTML — единственный источник; regex покрывает и «Место установки», и PON «Адрес:», и «Нет линков на портах».
+  Verify: `parsePopupFields` / `LeanMapMarker.ip`/`place`/`linkDownPorts`; в `MapUiData.markers` нет строки HTML попапа; `gpon-ant05` → адрес + порты + АКБ в maintenanceText.
   Изм. 2026-11-10: «детали позже» → structured extract из popup HTML при markgen.
+  Изм. 2026-11-26: добавлены `Адрес:` и `linkDownPorts` (раньше терялись при parse).
 - [x] A2 — Загрузка карты = **полный** набор markgen из веб `map_osm.js` (`NosMapRepository.DEFAULT_MAP_TYPES`: sw, uzel, pon_new, mft, wifi, usil, ktv_amp, line, mft_line). Список сверять с JS, не выкидывать PON/MFT «для удобства» без явной просьбы. Checkbox/bbox — дальше.
   Verify: `DEFAULT_MAP_TYPES` содержит все 9 type; `MapViewModel` → `markgenMany(DEFAULT_MAP_TYPES)`; легенда включает PON; `markgenTypesInLegend` покрывает эти type.
   Изм. 2026-11-10: subset без PON → полный паритет с `map_osm.js`.
@@ -110,9 +111,10 @@
 - [x] U16 — Попап маркера: **Копировать** (буфер) и **Поделиться** (системный share sheet) — plain text только из реальных полей `LeanMapMarker` / `formatShareText()` (имя/тип/слой/IP/узел/место/модель/серийник/MAC/техработы/координаты + URL `/sw/{id}`, `/sw/pic/{ip}`, `/sw/snmp/{ip}` если ключи есть). Ничего не выдумывать. Фича mobile, на вебе её нет.
   Verify: тап маркер → «Копировать»/«Поделиться»; в тексте есть IP/узел если они на маркере; пустых выдуманных полей нет; Android share sheet открывается.
   Изм. 2026-11-26: плюс поштучное копирование полей — см. U34.
-- [x] U34 — Попап маркера (`MapMarkerPopup`): у каждого показанного айтема (имя в заголовке, тип, слой, IP, узел, место, модель, серийник, MAC, техработы) иконка **DocOnDoc** копирует **только значение** этого поля в буфер (`TextShare.copy`); иконка **рядом с текстом** (`weight(1f, fill=false)`). Фидбек — **cmptoast** через `showCopiedToast` (`network.chaintech:cmptoast:1.0.8`, expect/actual — **нет JS**); Android `CMPToastApp` в манифесте; Desktop/Wasm — `CmpToastHost()`/`ToastHost`. Кнопки «Копировать»/«Поделиться» карточки (U16) остаются.
-  Verify: тап DocOnDoc у поля → toast «Скопировано: …»; значение в буфере; на tablet иконка у текста, не у правого края; полное «Копировать» → «Скопировано».
+- [x] U34 — Попап маркера (`MapMarkerPopup`): у каждого показанного айтема (имя в заголовке, тип, слой, IP, узел, **Адрес**, модель, серийник, MAC, **Нет линков на портах**, техработы) иконка **DocOnDoc** копирует **только значение** этого поля в буфер (`TextShare.copy`); иконка **рядом с текстом** (`weight(1f, fill=false)`). Фидбек — **cmptoast** через `showCopiedToast` (`network.chaintech:cmptoast:1.0.8`, expect/actual — **нет JS**); Android `CMPToastApp` в манифесте; Desktop/Wasm — `CmpToastHost()`/`ToastHost`. Кнопки «Копировать»/«Поделиться» карточки (U16) остаются.
+  Verify: тап DocOnDoc у поля → toast «Скопировано: …»; значение в буфере; на tablet иконка у текста, не у правого края; полное «Копировать» → «Скопировано»; у `gpon-ant05` видны Адрес и линки портов.
   Изм. 2026-11-26: фидбек через cmptoast вместо «· скопировано» в label.
+  Изм. 2026-11-26: label «Место»→«Адрес»; поле `linkDownPorts` в попапе (A1).
 - [x] U35 — Вкладка **Поиск** (`MainTab.Search`): каталог markgen **точечных** типов `NosMapRepository.SEARCHABLE_POINT_TYPES` (`sw`, `uzel`, `pon_new`, `wifi`, `usil`, `ktv_amp`) — **без** `mft` и линий. Фильтр сегментами Все/Свичи/PON/Узлы/Wi‑Fi/КТВ; поиск по имени/IP/месту/модели/узлу/типу. При «Все» без запроса — stub «Введите…», не полный дамп. Тап → тот же `MapMarkerPopup`. Tab **Свичи** (U9) и **Узлы** `/sw` (U10) **не** заменяются. Refresh в тулбаре. `DeviceSearchViewModel` в shell `remember` (U13).
   Verify: bottom «Поиск» → `gpon-ant05` / `10.0.95.54` находит PON; сегмент PON без запроса показывает список; «Свичи» tab по-прежнему только `type=sw`; файлы `ui/search/*`.
 - [x] U8 — Блок **Обновление** как веб `#intval` / `#more_intval`: интервалы 10 секунд / 1 минута / 5 минут (default 5 мин = 300000); `setInterval` → `loadData(isRefreshing)`; UI `MapRefreshPanel` **над** легендой, старт свёрнут.

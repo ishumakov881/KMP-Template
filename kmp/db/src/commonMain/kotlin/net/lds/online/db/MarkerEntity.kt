@@ -28,6 +28,7 @@ data class MarkerEntity(
     val deviceModel: String?,
     val serial: String?,
     val mac: String?,
+    val linkDownPorts: String?,
     val maintenanceId: String?,
     val maintenanceActive: Boolean,
     val maintenanceText: String?,
