@@ -14,5 +14,8 @@ enum class MapRefreshInterval(
     companion object {
         /** Web default: `intVal5` checked, `setInterval(Refresh, 300000)`. */
         val WebDefault: MapRefreshInterval = FiveMinutes
+
+        fun fromMillis(millis: Long?): MapRefreshInterval =
+            entries.firstOrNull { it.millis == millis } ?: WebDefault
     }
 }

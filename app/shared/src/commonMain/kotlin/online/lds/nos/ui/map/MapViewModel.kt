@@ -102,10 +102,15 @@ class MapViewModel(
 
     init {
         // Shell first (tiles + legend stub), then stream markgen types like the web map.
-        _state.value = ScreenState(contentState = UiState.Success(emptyShell()))
+        val savedInterval = MapRefreshInterval.fromMillis(
+            appPreferences.getMapRefreshIntervalMillis(),
+        )
+        _state.value = ScreenState(
+            contentState = UiState.Success(emptyShell(refreshInterval = savedInterval)),
+        )
         if (isOfflineEnabled()) startOfflineObserve()
         loadMarkersProgressive(isRefreshing = false)
-        restartAutoRefresh(MapRefreshInterval.WebDefault)
+        restartAutoRefresh(savedInterval)
     }
 
     /**
@@ -210,6 +215,7 @@ class MapViewModel(
     }
 
     private fun setRefreshInterval(interval: MapRefreshInterval) {
+        appPreferences.putMapRefreshIntervalMillis(interval.millis)
         updateData { it.copy(refreshInterval = interval) }
         restartAutoRefresh(interval)
     }
@@ -299,7 +305,10 @@ class MapViewModel(
         updateData { it.copy(markersLoading = true) }
     }
 
-    private fun emptyShell(): MapUiData {
+    private fun emptyShell(
+        refreshInterval: MapRefreshInterval = currentDataOrNull()?.refreshInterval
+            ?: MapRefreshInterval.fromMillis(appPreferences.getMapRefreshIntervalMillis()),
+    ): MapUiData {
         val catalogTypes = enabledTypes.toSet()
         val legend = NosMapLegendCatalog.snapshotFor(
             loadedTypes = catalogTypes,
@@ -313,6 +322,7 @@ class MapViewModel(
             loadedTypes = emptySet(),
             legend = legend,
             visibleLayers = visibleLayersFromPrefs(allLayers),
+            refreshInterval = refreshInterval,
             markersLoading = true,
             offlineCacheEnabled = isOfflineEnabled(),
         )

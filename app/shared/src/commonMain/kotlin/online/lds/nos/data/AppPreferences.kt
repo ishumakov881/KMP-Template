@@ -64,11 +64,26 @@ class AppPreferences(private val settings: Settings) {
         putBoolean(KEY_OFFLINE_CACHE, enabled)
     }
 
+    /**
+     * Map auto-refresh interval in ms (web `#more_intval`).
+     * `null` = never saved → use [online.lds.nos.ui.map.MapRefreshInterval.WebDefault].
+     */
+    fun getMapRefreshIntervalMillis(): Long? {
+        if (!hasKey(KEY_MAP_REFRESH_INTERVAL_MS)) return null
+        return getLong(KEY_MAP_REFRESH_INTERVAL_MS, defaultValue = 0L).takeIf { it > 0L }
+    }
+
+    fun putMapRefreshIntervalMillis(millis: Long) {
+        putLong(KEY_MAP_REFRESH_INTERVAL_MS, millis)
+    }
+
     companion object {
         const val KEY_PHPSESSID = "pref_nos_phpsessid"
         /** When true: UI reads Room Flow, network writes DAO. When false: network-only. */
         const val KEY_OFFLINE_CACHE = "pref_nos_offline_cache"
         /** Newline-separated leaflet `layer` keys hidden on the map legend. */
         const val KEY_MAP_HIDDEN_LAYERS = "pref_nos_map_hidden_layers"
+        /** Persisted map markgen auto-refresh interval (ms). */
+        const val KEY_MAP_REFRESH_INTERVAL_MS = "pref_nos_map_refresh_interval_ms"
     }
 }
