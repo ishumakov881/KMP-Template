@@ -61,13 +61,20 @@ kotlin {
             implementation(libs.osmdroid.android)
             // Custom Tabs for marker «Веб» → http://{deviceIp}/
             implementation(libs.androidx.browser)
+            // No JS artifact — not in commonMain (see CmpToast.kt expect/actual).
+            implementation(libs.cmptoast)
             api(project(":kmp:db"))
         }
         jvmMain.dependencies {
             api(project(":kmp:db"))
+            implementation(libs.cmptoast)
         }
         iosMain.dependencies {
             api(project(":kmp:db"))
+            implementation(libs.cmptoast)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.cmptoast)
         }
         commonMain.dependencies {
             api(project(":core"))

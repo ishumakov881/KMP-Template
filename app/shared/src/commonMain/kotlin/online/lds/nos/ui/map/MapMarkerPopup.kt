@@ -2,6 +2,7 @@
 
 package online.lds.nos.ui.map
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -26,12 +28,16 @@ import io.github.alexzhirkevich.cupertino.CupertinoActivityIndicator
 import io.github.alexzhirkevich.cupertino.CupertinoAlertDialog
 import io.github.alexzhirkevich.cupertino.CupertinoButton
 import io.github.alexzhirkevich.cupertino.CupertinoButtonDefaults
+import io.github.alexzhirkevich.cupertino.CupertinoIcon
+import io.github.alexzhirkevich.cupertino.CupertinoIconDefaults
 import io.github.alexzhirkevich.cupertino.CupertinoSurface
 import io.github.alexzhirkevich.cupertino.CupertinoText
 import io.github.alexzhirkevich.cupertino.CupertinoTextField
 import io.github.alexzhirkevich.cupertino.ExperimentalCupertinoApi
 import io.github.alexzhirkevich.cupertino.default
 import io.github.alexzhirkevich.cupertino.destructive
+import io.github.alexzhirkevich.cupertino.icons.CupertinoIcons
+import io.github.alexzhirkevich.cupertino.icons.outlined.DocOnDoc
 import io.github.alexzhirkevich.cupertino.theme.CupertinoTheme
 import net.lds.online.network.nos.LeanMapMarker
 import net.lds.online.network.nos.resolvedIconUrl
@@ -55,7 +61,12 @@ fun MapMarkerPopup(
     val textShare = rememberTextShare()
     val deviceWebUi = rememberDeviceWebUi()
     val shareText = remember(marker) { marker.formatShareText() }
-    var copiedHint by remember(marker) { mutableStateOf(false) }
+    var copiedField by remember(marker) { mutableStateOf<String?>(null) }
+    val copyField: (String, String) -> Unit = { label, value ->
+        textShare.copy(value)
+        copiedField = label
+        showCopiedToast("Скопировано: $value")
+    }
     CupertinoSurface(
         modifier = modifier.fillMaxWidth(),
         color = CupertinoTheme.colorScheme.secondarySystemGroupedBackground,
@@ -81,27 +92,45 @@ fun MapMarkerPopup(
                     )
                     Spacer(Modifier.width(10.dp))
                 }
-                CupertinoText(
-                    text = marker.name.ifBlank { "Маркер" },
-                    style = CupertinoTheme.typography.headline,
+                val title = marker.name.ifBlank { "Маркер" }
+                Row(
                     modifier = Modifier.weight(1f),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    CupertinoText(
+                        text = title,
+                        style = CupertinoTheme.typography.headline,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (title.isNotBlank()) {
+                        PopupCopyIcon(
+                            copied = copiedField == "Имя",
+                            onCopy = { copyField("Имя", title) },
+                        )
+                    }
+                }
                 CupertinoButton(
                     onClick = onDismiss,
                     colors = CupertinoButtonDefaults.plainButtonColors(),
                 ) { CupertinoText("Закрыть") }
             }
 
-            PopupLine("Тип", marker.type)
-            PopupLine("Слой", marker.layer)
-            marker.ip?.let { PopupLine("IP", it) }
-            marker.siteLabel?.let { PopupLine("Узел", it) }
-            marker.place?.let { PopupLine("Место", it) }
-            marker.deviceModel?.let { PopupLine("Модель", it) }
-            marker.serial?.let { PopupLine("Серийник", it) }
-            marker.mac?.let { PopupLine("MAC", it) }
+            PopupLine("Тип", marker.type, copiedField, copyField)
+            PopupLine("Слой", marker.layer, copiedField, copyField)
+            marker.ip?.let { PopupLine("IP", it, copiedField, copyField) }
+            marker.siteLabel?.let { PopupLine("Узел", it, copiedField, copyField) }
+            marker.place?.let { PopupLine("Место", it, copiedField, copyField) }
+            marker.deviceModel?.let { PopupLine("Модель", it, copiedField, copyField) }
+            marker.serial?.let { PopupLine("Серийник", it, copiedField, copyField) }
+            marker.mac?.let { PopupLine("MAC", it, copiedField, copyField) }
             if (marker.maintenanceActive) {
-                PopupLine("Техработы", marker.maintenanceText ?: "активны")
+                PopupLine(
+                    "Техработы",
+                    marker.maintenanceText ?: "активны",
+                    copiedField,
+                    copyField,
+                )
             }
 
             Row(
@@ -181,12 +210,13 @@ fun MapMarkerPopup(
                 CupertinoButton(
                     onClick = {
                         textShare.copy(shareText)
-                        copiedHint = true
+                        copiedField = null
+                        showCopiedToast("Скопировано")
                     },
                     colors = CupertinoButtonDefaults.tintedButtonColors(),
                     modifier = Modifier.weight(1f),
                 ) {
-                    CupertinoText(if (copiedHint) "Скопировано" else "Копировать")
+                    CupertinoText("Копировать")
                 }
                 CupertinoButton(
                     onClick = { textShare.share(shareText) },
@@ -199,16 +229,52 @@ fun MapMarkerPopup(
 }
 
 @Composable
-private fun PopupLine(label: String, value: String) {
+private fun PopupLine(
+    label: String,
+    value: String,
+    copiedField: String?,
+    onCopy: (label: String, value: String) -> Unit,
+) {
     if (value.isBlank()) return
-    Column {
+    Column(modifier = Modifier.fillMaxWidth()) {
         CupertinoText(
             text = label,
             style = CupertinoTheme.typography.footnote,
             color = CupertinoTheme.colorScheme.secondaryLabel,
         )
-        CupertinoText(value)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            CupertinoText(
+                text = value,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            PopupCopyIcon(
+                copied = copiedField == label,
+                onCopy = { onCopy(label, value) },
+            )
+        }
     }
+}
+
+@Composable
+private fun PopupCopyIcon(
+    copied: Boolean,
+    onCopy: () -> Unit,
+) {
+    CupertinoIcon(
+        imageVector = CupertinoIcons.Default.DocOnDoc,
+        contentDescription = "Копировать",
+        tint = if (copied) {
+            CupertinoTheme.colorScheme.accent
+        } else {
+            CupertinoTheme.colorScheme.secondaryLabel
+        },
+        modifier = Modifier
+            .pointerInput(Unit) { detectTapGestures { onCopy() } }
+            .size(CupertinoIconDefaults.MediumSize),
+    )
 }
 
 @Composable

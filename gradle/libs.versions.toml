@@ -11,6 +11,7 @@ androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.11.0-beta01"
 androidx-testExt = "1.3.0"
 coil = "3.6.2"
+cmptoast = "1.0.8"
 composeMultiplatform = "1.12.0"
 # JetBrains material3 version ≠ CMP (ldsonline: material3Version = "1.9.0").
 compose-material3 = "1.9.0"
@@ -66,6 +67,7 @@ cupertino-iconsExtended = { module = "io.github.alexzhirkevich:cupertino-icons-e
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatformSettings" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+cmptoast = { module = "network.chaintech:cmptoast", version.ref = "cmptoast" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 ktor-serverCore = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }
 ktor-serverNetty = { module = "io.ktor:ktor-server-netty-jvm", version.ref = "ktor" }
