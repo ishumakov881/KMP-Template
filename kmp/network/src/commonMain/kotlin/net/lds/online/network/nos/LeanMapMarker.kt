@@ -25,6 +25,8 @@ data class LeanMapMarker(
     val mac: String? = null,
     /** Web «Нет линков на портах: …» — port names only. */
     val linkDownPorts: String? = null,
+    /** Absolute Zabbix latest.view URL from popup (PON); open via browser intent. */
+    val zabbixUrl: String? = null,
     /** Web `data-nb_id` for maintenance. */
     val maintenanceId: String? = null,
     val maintenanceActive: Boolean = false,
@@ -55,6 +57,7 @@ data class LeanMapMarker(
         line("Серийник", serial)
         line("MAC", mac)
         line("Нет линков на портах", linkDownPorts)
+        line("Zabbix", zabbixUrl)
         line("Entity id", entityId)
         if (maintenanceActive) {
             line("Техработы", maintenanceText ?: "активны")

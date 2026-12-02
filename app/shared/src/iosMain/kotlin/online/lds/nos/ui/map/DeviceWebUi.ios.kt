@@ -19,7 +19,10 @@ actual fun rememberDeviceWebUi(): DeviceWebUi {
     return remember {
         object : DeviceWebUi {
             override fun openHttp(ip: String) {
-                val url = httpUrlForDeviceIp(ip) ?: return
+                openUrl(httpUrlForDeviceIp(ip) ?: return)
+            }
+
+            override fun openUrl(url: String) {
                 val nsUrl = NSURL.URLWithString(url) ?: return
                 val presenter = topViewController()
                 if (presenter != null) {

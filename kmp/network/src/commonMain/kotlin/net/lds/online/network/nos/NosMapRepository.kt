@@ -142,6 +142,7 @@ class NosMapRepository(
                 serial = popup.serial,
                 mac = popup.mac,
                 linkDownPorts = popup.linkDownPorts,
+                zabbixUrl = popup.zabbixUrl,
                 maintenanceId = popup.maintenanceId,
                 maintenanceActive = popup.maintenanceActive,
                 maintenanceText = popup.maintenanceText,

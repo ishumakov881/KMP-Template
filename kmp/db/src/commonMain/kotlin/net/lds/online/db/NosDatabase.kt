@@ -10,7 +10,7 @@ import kotlinx.coroutines.IO
 
 @Database(
     entities = [MarkerEntity::class, SiteEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @ConstructedBy(NosDatabaseConstructor::class)

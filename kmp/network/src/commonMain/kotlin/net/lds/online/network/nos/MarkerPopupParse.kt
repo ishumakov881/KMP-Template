@@ -14,6 +14,8 @@ internal data class ParsedPopupFields(
     val mac: String? = null,
     /** Web line «Нет линков на портах: …» (ports list only). */
     val linkDownPorts: String? = null,
+    /** Absolute https URL to Zabbix latest.view when present in popup HTML (PON). */
+    val zabbixUrl: String? = null,
     val maintenanceId: String? = null,
     val maintenanceActive: Boolean = false,
     val maintenanceText: String? = null,
@@ -40,6 +42,14 @@ internal fun parsePopupFields(html: String?): ParsedPopupFields {
         ?.replace(TAG, "")
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
+    val zabbixUrl = ZABBIX_HREF.find(html)?.groupValues?.get(1)
+        ?.let { href ->
+            when {
+                href.startsWith("//") -> "https:$href"
+                href.startsWith("http://") || href.startsWith("https://") -> href
+                else -> null
+            }
+        }
     val maintenanceId = NB_ID.find(html)?.groupValues?.get(1)
     val maintenanceText = MAINT_TEXT.find(html)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }
     val maintenanceActive = html.contains("maintenance_true") || !maintenanceText.isNullOrBlank()
@@ -53,6 +63,7 @@ internal fun parsePopupFields(html: String?): ParsedPopupFields {
         serial = serial,
         mac = mac,
         linkDownPorts = linkDownPorts,
+        zabbixUrl = zabbixUrl,
         maintenanceId = maintenanceId,
         maintenanceActive = maintenanceActive,
         maintenanceText = maintenanceText,
@@ -72,6 +83,11 @@ private val PLACE_ADDRESS = Regex("""Адрес:\s*(?:<a[^>]*>)?\s*([^<]+)""", R
 private val MODEL = Regex("""(?:Свич|Модель):\s*(?:<b>)?([^<\n]+)""", RegexOption.IGNORE_CASE)
 private val LINK_DOWN_PORTS = Regex(
     """Нет линков на портах:\s*([^<\n]+)""",
+    RegexOption.IGNORE_CASE,
+)
+/** Protocol-relative or absolute href to zabbix.lds.online (PON name link). */
+private val ZABBIX_HREF = Regex(
+    """href=["']((?:https?:)?//zabbix\.lds\.online/[^"']+)["']""",
     RegexOption.IGNORE_CASE,
 )
 private val SERIAL = Regex("""Серийник:\s*<b>\s*([^<]+?)\s*</b>""", RegexOption.IGNORE_CASE)

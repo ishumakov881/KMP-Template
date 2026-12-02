@@ -29,6 +29,7 @@ data class MarkerEntity(
     val serial: String?,
     val mac: String?,
     val linkDownPorts: String?,
+    val zabbixUrl: String?,
     val maintenanceId: String?,
     val maintenanceActive: Boolean,
     val maintenanceText: String?,

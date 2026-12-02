@@ -179,6 +179,15 @@ fun MapMarkerPopup(
                 }
             }
 
+            // PON: web name → zabbix.lds.online (Custom Tabs / browser), not in-app WebView.
+            marker.zabbixUrl?.let { zabbixUrl ->
+                CupertinoButton(
+                    onClick = { deviceWebUi.openUrl(zabbixUrl) },
+                    colors = CupertinoButtonDefaults.tintedButtonColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { CupertinoText("Zabbix") }
+            }
+
             // Device HTTP UI (not NOS): Custom Tabs / browser → http://{ip}/
 //            marker.ip?.let { ip ->
 //                if (httpUrlForDeviceIp(ip) != null) {

@@ -3,13 +3,16 @@ package online.lds.nos.ui.map
 import androidx.compose.runtime.Composable
 
 /**
- * Opens the device's own HTTP UI (`http://{ip}/`), not NOS pages.
- * - Android: Custom Tabs (fallback ACTION_VIEW)
- * - iOS: SFSafariViewController (fallback system Safari)
- * - Desktop JVM: Desktop.browse / OS open command
+ * Opens external http(s) URLs.
+ * - [openHttp] (device UI): Android Custom Tabs; iOS Safari sheet; Desktop browse
+ * - [openUrl] (Zabbix etc.): Android browser chooser (`ACTION_VIEW`); iOS Safari sheet; Desktop browse
  */
 interface DeviceWebUi {
+    /** Device HTTP UI: `http://{ip}/` (not NOS pages). */
     fun openHttp(ip: String)
+
+    /** Absolute `http(s)://…` URL (e.g. Zabbix latest.view) — user-facing browser. */
+    fun openUrl(url: String)
 }
 
 @Composable

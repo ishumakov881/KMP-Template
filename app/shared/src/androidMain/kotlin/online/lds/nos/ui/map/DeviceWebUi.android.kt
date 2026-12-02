@@ -14,15 +14,18 @@ actual fun rememberDeviceWebUi(): DeviceWebUi {
     return remember(context) {
         object : DeviceWebUi {
             override fun openHttp(ip: String) {
-                val url = httpUrlForDeviceIp(ip) ?: return
+                openUrl(httpUrlForDeviceIp(ip) ?: return)
+            }
+
+            override fun openUrl(url: String) {
+                // Chooser (not Custom Tabs): user picks a browser and can edit the URL bar.
                 val uri = Uri.parse(url)
+                val view = Intent(Intent.ACTION_VIEW, uri)
+                val chooser = Intent.createChooser(view, null)
                 try {
-                    CustomTabsIntent.Builder()
-                        .setShowTitle(true)
-                        .build()
-                        .launchUrl(context, uri)
+                    context.startActivity(chooser)
                 } catch (_: ActivityNotFoundException) {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    context.startActivity(view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             }
         }

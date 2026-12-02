@@ -10,7 +10,10 @@ actual fun rememberDeviceWebUi(): DeviceWebUi {
     return remember(uriHandler) {
         object : DeviceWebUi {
             override fun openHttp(ip: String) {
-                val url = httpUrlForDeviceIp(ip) ?: return
+                openUrl(httpUrlForDeviceIp(ip) ?: return)
+            }
+
+            override fun openUrl(url: String) {
                 runCatching { uriHandler.openUri(url) }
             }
         }
