@@ -19,6 +19,10 @@
   Verify: `Documentation/research/NOS_OSM_API_RECON.md` содержит endpoints (`/ajax/ajaxmap.php` modes/types, тайлы `maps.lds.online/hot/...`), объёмы markgen и вердикт по репо; секреты входа не хранятся в репозитории.
 - [x] P6 — Бриф оптимизации сервера markgen: объёмы 9 type (**≈15 MB**, не 9; лидеры `mft`~8.1 + `sw`~5.5), причина (`popupContent` HTML), приоритеты P0–P5 (lean list, detail endpoint, bbox, delta) — файл для передачи бэку.
   Verify: есть `Documentation/research/NOS_MARKGEN_SERVER_OPTIMIZATION.md` с таблицей размеров и чеклистом серверных изменений.
+- [x] P7 — Ресерч производительности `https://maps.crm.lds.online/map` (Leaflet SPA, 16 слоёв): таблица объёмов/времени по endpoint’ам слоёв, причина фриза по trace (eager-попапы `q()` для каждой точки, Муфты ~14k → long task ~3.6 s) и план правок фронт F1–F7 / бэк S1–S8 с порядком. Без секретов и персональных данных.
+  Verify: `Documentation/research/CRM_MAP_PERF.md` содержит таблицу слоёв (pon_links ~44k, onu ~25k, rack ~14k), раздел «Главная причина фриза» и списки F/S; в файле нет пароля/cookie/ФИО.
+- [ ] P8 — Вердикт: нативный Android-клиент для `https://maps.crm.lds.online/map` **возможен** по той же схеме, что NOS (логин → cookie-сессия → lean JSON слоёв → osmdroid/canvas, без WebView карты). API CRM уже lean (точки без HTML), детали устройств догружаются отдельно; полный паритет = 16 слоёв + фильтры/автообновление/GPS/заявки — отдельный объём, не «переименовать NOS». Тяжёлые слои (ONU/муфты/PON-связи) на телефоне — только viewport/canvas как U21/U28, иначе фриз. Репо CRM для spike не обязателен; для bbox/delta — желателен бэк.
+  Verify: в `Documentation/research/CRM_MAP_PERF.md` (или отдельном брифе) есть раздел «Нативный Android» с вердиктом «можно», схемой auth+endpoints и ограничением по тяжёлым слоям; секреты входа в репо не пишутся.
 - [x] P2 — Нативный Android UI карты поверх NOS API (удобнее WebView `/osm`): login + `PHPSESSID`, тайлы `maps.lds.online` через **osmdroid**, lean markgen полного набора веб-`map_osm.js` (`DEFAULT_MAP_TYPES`: sw, uzel, pon_new, mft, wifi, usil, ktv_amp, line, mft_line) на общем CookieJar; без WebView `/osm`.
   Verify: tab «Карта»; osmdroid + LDS tiles; легенда Коммутаторы/Узлы/PON/КТВ/WIFI; типы = все loaders из `map_osm.js`, не ручной subset.
   Изм. 2026-11-10: убрали ручные «урезанные» списки — полный паритет markgen types с вебом.
@@ -36,6 +40,9 @@
 
 ## A. Архитектура
 
+- [ ] A6 — CRM map client: **не** долгосрочно вести как «вторая ветка = второй продукт» (синк cherry-pick/merge между ветками ломается). Допустимо: (1) копия/отдельный репо `MapsCRM` для spike, или (2) monorepo с модулями `:app:crm:*` рядом с NOS. Общее (`:kmp:udf` / `:ui` / `:ldscore` / SettingsFactory / идея canvas) переиспользовать; NOS-specific не шарить. Вынос общей map-lib — после spike. `applicationId` CRM ≠ `online.lds.nos`. Разнести на 2 репо позже — из monorepo/копии проще, чем из двух вечно расходящихся веток.
+  Verify: выбранный путь зафиксирован (отдельный репо/копия или include CRM в `settings.gradle.kts`); нет пары веток `nos`/`crm` как единственной модели продукта; CRM не тянет `NosMapRepository`/NOS markgen.
+  Изм. 2026-12-03: уточнено — ветка только для фич, не как замена двум продуктам.
 - [x] A1 — Payload маркеров lean: в UI-стейте нет сырого HTML `popupContent`; при parse HTML разбирается в поля `LeanMapMarker` (ip, pingType, siteId, place/Адрес, model, linkDownPorts, maintenanceId, …) и отбрасывается. Пока сервер шлёт HTML — единственный источник; regex покрывает и «Место установки», и PON «Адрес:», и «Нет линков на портах».
   Verify: `parsePopupFields` / `LeanMapMarker.ip`/`place`/`linkDownPorts`; в `MapUiData.markers` нет строки HTML попапа; `gpon-ant05` → адрес + порты + АКБ в maintenanceText.
   Изм. 2026-11-10: «детали позже» → structured extract из popup HTML при markgen.
