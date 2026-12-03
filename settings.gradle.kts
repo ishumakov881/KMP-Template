@@ -1,4 +1,4 @@
-rootProject.name = "KMPTemplate"
+rootProject.name = "NOS"
 
 pluginManagement {
     repositories {
@@ -34,6 +34,13 @@ plugins {
 include(":app:androidApp")
 include(":app:desktopApp")
 include(":app:shared")
-include(":app:webApp")
+// include(":app:webApp") // B5 — web off (cupertino/CMP IrLinkageError)
 include(":core")
 include(":server")
+
+include(":kmp:network")
+include(":kmp:ldscore")
+include(":kmp:udf")
+include(":kmp:ui")
+include(":kmp:auth-ui")
+include(":kmp:db")

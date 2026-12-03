@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation(project(":app:shared"))
+    implementation(project(":kmp:db"))
 
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutinesSwing)
@@ -17,11 +18,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "dev.walhalla.lazagne.MainKt"
+        mainClass = "online.lds.nos.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "dev.walhalla.lazagne"
+            packageName = "online.lds.nos"
             packageVersion = "1.0.0"
         }
     }
