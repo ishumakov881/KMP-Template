@@ -1,4 +1,4 @@
-package online.lds.nos.ui.auth
+package net.lds.online.authui
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource

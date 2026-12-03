@@ -4,19 +4,14 @@ import androidx.lifecycle.viewModelScope
 import online.lds.nos.data.AppPreferences
 import kotlinx.coroutines.launch
 import kotlinx.io.IOException
+import net.lds.online.authui.AuthLoginFormData
 import net.lds.online.network.ApiException
 import net.lds.online.network.nos.NosAuthRepository
 import net.lds.online.ui.base.BaseEvent
 import net.lds.online.ui.base.BaseViewModel
 import net.lds.online.ui.base.UiState
 
-data class LoginUiData(
-    val login: String = "",
-    val password: String = "",
-    val isSubmitting: Boolean = false,
-    val errorMessage: String? = null,
-    val sessionIdPreview: String? = null,
-)
+typealias LoginUiData = AuthLoginFormData
 
 sealed interface LoginEvent : BaseEvent {
     data class LoginChanged(val value: String) : LoginEvent

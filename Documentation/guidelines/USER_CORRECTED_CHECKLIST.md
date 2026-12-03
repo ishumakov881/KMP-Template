@@ -40,9 +40,12 @@
 
 ## A. Архитектура
 
-- [ ] A6 — CRM map client: **не** долгосрочно вести как «вторая ветка = второй продукт» (синк cherry-pick/merge между ветками ломается). Допустимо: (1) копия/отдельный репо `MapsCRM` для spike, или (2) monorepo с модулями `:app:crm:*` рядом с NOS. Общее (`:kmp:udf` / `:ui` / `:ldscore` / SettingsFactory / идея canvas) переиспользовать; NOS-specific не шарить. Вынос общей map-lib — после spike. `applicationId` CRM ≠ `online.lds.nos`. Разнести на 2 репо позже — из monorepo/копии проще, чем из двух вечно расходящихся веток.
-  Verify: выбранный путь зафиксирован (отдельный репо/копия или include CRM в `settings.gradle.kts`); нет пары веток `nos`/`crm` как единственной модели продукта; CRM не тянет `NosMapRepository`/NOS markgen.
-  Изм. 2026-12-03: уточнено — ветка только для фич, не как замена двум продуктам.
+- [x] A6 — Sibling-репо `CRMMAP` + share kit из NOS через `projectDir` (skill `lds-sibling-kmp-share`). Не две вечные git-ветки как продукты.
+  Verify: skill `~/.cursor/skills/lds-sibling-kmp-share/SKILL.md`; CRMMAP `applicationId` ≠ `online.lds.nos`.
+  Изм. 2026-12-03: выбран путь копия CRMMAP + projectDir.
+- [x] A8 — Общий UI логина в `:kmp:auth-ui` (`AuthLoginScreen`, `CupertinoCredentialFields`, `AuthLoginFormData`); канон в `NOS/kmp/auth-ui`. App держит `LoginViewModel` / `LoginRoute` / auth API. CRMMAP подключает `projectDir = ../NOS/kmp/auth-ui`, локальный `CupertinoCredentialFields` удалён.
+  Verify: есть `NOS/kmp/auth-ui`; нет полного дубля формы в app (только thin `LoginScreen` wrapper); CRMMAP `settings` с `projectDir` на auth-ui; сборка обоих app в Studio.
+
 - [x] A1 — Payload маркеров lean: в UI-стейте нет сырого HTML `popupContent`; при parse HTML разбирается в поля `LeanMapMarker` (ip, pingType, siteId, place/Адрес, model, linkDownPorts, maintenanceId, …) и отбрасывается. Пока сервер шлёт HTML — единственный источник; regex покрывает и «Место установки», и PON «Адрес:», и «Нет линков на портах».
   Verify: `parsePopupFields` / `LeanMapMarker.ip`/`place`/`linkDownPorts`; в `MapUiData.markers` нет строки HTML попапа; `gpon-ant05` → адрес + порты + АКБ в maintenanceText.
   Изм. 2026-11-10: «детали позже» → structured extract из popup HTML при markgen.

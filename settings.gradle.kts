@@ -1,4 +1,4 @@
-rootProject.name = "KMPTemplate"
+rootProject.name = "NOS"
 
 pluginManagement {
     repositories {
@@ -42,4 +42,5 @@ include(":kmp:network")
 include(":kmp:ldscore")
 include(":kmp:udf")
 include(":kmp:ui")
+include(":kmp:auth-ui")
 include(":kmp:db")
